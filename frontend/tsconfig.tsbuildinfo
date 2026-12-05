@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/client.ts","./src/components/agentchatdrawer.tsx","./src/components/bookingticket.tsx","./src/components/checkoutmodal.tsx","./src/components/header.tsx","./src/components/moviegrid.tsx","./src/components/seatpicker.tsx","./src/types/index.ts"],"version":"5.9.3"}

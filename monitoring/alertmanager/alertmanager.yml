@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  receiver: "sentinel-webhook"
+  group_by: ["alertname", "severity"]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 1m
+
+receivers:
+  - name: "sentinel-webhook"
+    webhook_configs:
+      - url: "http://localhost:8000/alerts-sink"
+        send_resolved: true

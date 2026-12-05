@@ -1,0 +1,181 @@
+groups:
+  - name: dont_trust_sentinel_alerts
+    rules:
+      # 1. Runtime / Application & Error Spike
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[1m]))
+            /
+            clamp_min(sum(rate(http_requests_total[1m])), 1e-9)
+          ) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+          category: runtime
+        annotations:
+          summary: "High 5xx error rate on dont-trust API"
+          description: "More than 5% of HTTP requests returned 5xx over the last 1 minute."
+
+      # 2. Health / Dependency Down
+      - alert: HealthDown
+        expr: up{job="dont-trust-api"} == 0 or db_up == 0
+        for: 15s
+        labels:
+          severity: critical
+          category: infrastructure
+        annotations:
+          summary: "dont-trust API or database is down"
+          description: "Target scrape failed or db_up == 0."
+
+      # 3. DB Pool Exhaustion
+      - alert: DBPoolSaturated
+        expr: (db_pool_in_use / clamp_min(db_pool_size, 1)) >= 0.9
+        for: 20s
+        labels:
+          severity: critical
+          category: dependency
+        annotations:
+          summary: "Database connection pool saturated"
+          description: "SQLAlchemy pool utilization is >= 90%."
+
+      # 4. Razorpay Errors / Outage
+      - alert: RazorpayErrors
+        expr: sum(rate(razorpay_requests_total{outcome!="success"}[1m])) > 0 or razorpay_up == 0
+        for: 15s
+        labels:
+          severity: critical
+          category: dependency
+        annotations:
+          summary: "Razorpay gateway failures detected"
+          description: "Razorpay timeout/error/signature failures or razorpay_up == 0."
+
+      # 5. Data / Logic Invariants
+      - alert: PaidButPendingBookings
+        expr: invariant_paid_but_pending_bookings > 0
+        for: 15s
+        labels:
+          severity: critical
+          category: data_logic
+        annotations:
+          summary: "Paid bookings stuck in PENDING/HELD state"
+          description: "{{ $value }} bookings have captured payments without confirmation."
+
+      - alert: DuplicateSeatBookings
+        expr: invariant_duplicate_seat_bookings > 0
+        for: 15s
+        labels:
+          severity: critical
+          category: data_logic
+        annotations:
+          summary: "Duplicate active seat bookings detected"
+          description: "{{ $value }} (show_id, seat_id) pairs have overlapping active bookings."
+
+      - alert: OrphanPayments
+        expr: invariant_orphan_payments > 0
+        for: 30s
+        labels:
+          severity: warning
+          category: data_logic
+        annotations:
+          summary: "Orphan captured payments detected"
+          description: "{{ $value }} captured payments lack an active/confirmed booking."
+
+      - alert: ExpiredHoldsNotReleased
+        expr: invariant_expired_holds_not_released > 0
+        for: 1m
+        labels:
+          severity: warning
+          category: data_logic
+        annotations:
+          summary: "Expired seat holds not released"
+          description: "{{ $value }} expired holds are still blocking inventory."
+
+      # 6. Abnormal Behavior & Deployment Regressions
+      - alert: MemoryGrowth
+        expr: deriv(process_resident_memory_bytes[10m]) > 500000
+        for: 30s
+        labels:
+          severity: warning
+          category: abnormal
+        annotations:
+          summary: "Steady resident memory growth detected"
+          description: "RSS memory derivative indicates an active memory leak."
+
+      - alert: LatencyP95High
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket{endpoint!="/metrics"}[2m])) by (le)
+          ) > 1.0
+        for: 30s
+        labels:
+          severity: warning
+          category: abnormal
+        annotations:
+          summary: "API p95 latency exceeds 1.0s"
+          description: "Business endpoint p95 latency has drifted above 1 second."
+
+      - alert: TrafficDropToZero
+        expr: |
+          sum(rate(http_requests_total{endpoint!~"/metrics|/health|/logs.*|/recent|/chaos.*|/admin.*|/alerts-sink"}[2m])) == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: abnormal
+        annotations:
+          summary: "Business API request rate dropped to zero"
+          description: "No completed business requests recorded over the last 2 minutes."
+
+      - alert: VersionChangedWithErrorSpike
+        expr: |
+          count(count_over_time(app_info[10m])) > 1
+          and
+          sum(rate(app_errors_total[2m])) > 0
+        for: 15s
+        labels:
+          severity: critical
+          category: deployment
+        annotations:
+          summary: "Error spike immediately following version change"
+          description: "Application version changed within 10m and errors are spiking."
+
+      - alert: LLMRateLimited
+        expr: rate(llm_requests_total{outcome="rate_limited"}[2m]) > 0
+        for: 15s
+        labels:
+          severity: warning
+          category: dependency
+        annotations:
+          summary: "Adaption LLM API rate limiting (HTTP 429)"
+          description: "AI booking agent requests are hitting 429 rate limits."
+
+      - alert: RestartLoop
+        expr: increase(app_restarts_total[10m]) >= 3
+        for: 15s
+        labels:
+          severity: critical
+          category: deployment
+        annotations:
+          summary: "Application restart loop detected"
+          description: "dont-trust restarted 3 or more times in the last 10 minutes."
+
+      - alert: LoginBurst
+        expr: rate(failed_logins_total[1m]) > 0.5
+        for: 15s
+        labels:
+          severity: warning
+          category: abnormal
+        annotations:
+          summary: "Abnormal burst of failed login attempts"
+          description: "Failed login rate exceeds threshold."
+
+      - alert: QueueBacklogHigh
+        expr: queue_depth > 20
+        for: 15s
+        labels:
+          severity: warning
+          category: abnormal
+        annotations:
+          summary: "Background fulfillment queue depth growing"
+          description: "queue_depth is currently {{ $value }}."

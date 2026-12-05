@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - "alerts.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "localhost:9093"
+
+scrape_configs:
+  - job_name: "dont-trust-api"
+    scrape_interval: 5s
+    metrics_path: "/metrics"
+    authorization:
+      type: Bearer
+      credentials_file: "bearer_token"
+    static_configs:
+      - targets:
+          - "localhost:8000"
+        labels:
+          service: "dont-trust"
