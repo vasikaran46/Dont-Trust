@@ -204,3 +204,119 @@ def test_admin_config_rollback_and_circuit_breaker(client, monkeypatch) -> None:
     assert rst.status_code == 202
     assert rst.json()["exit_code"] == 42
     assert exit_calls == [42]
+
+
+def _recovery_headers() -> dict[str, str]:
+    return {"Authorization": f"Bearer {settings.recovery_token}"}
+
+
+def test_recovery_execute_auth_and_actions(client, monkeypatch) -> None:
+    tc, factory = client
+
+    # Auth required
+    assert tc.post("/recovery/execute", json={"action": "auto"}).status_code == 401
+    assert (
+        tc.post(
+            "/recovery/execute",
+            headers={"Authorization": "Bearer wrong-token"},
+            json={"action": "auto"},
+        ).status_code
+        == 401
+    )
+
+    movies = tc.get("/movies").json()
+    show_id = movies[0]["shows"][0]["id"]
+    seats = tc.get(f"/shows/{show_id}/seats").json()["seats"]
+
+    # 1. Recover bad_release via scenario action
+    tc.post("/chaos/bad_release")
+    b = tc.post(
+        "/bookings",
+        json={
+            "show_id": show_id,
+            "seat_ids": [seats[30]["id"]],
+            "customer_name": "RecAgent",
+            "customer_email": "recagent@example.com",
+            "customer_phone": "+919000030001",
+        },
+    ).json()
+    payload = {
+        "event": "payment.captured",
+        "payload": {
+            "payment": {
+                "entity": {
+                    "id": "pay_rec_ag_1",
+                    "order_id": b["razorpay_order_id"],
+                    "amount": b["amount_paise"],
+                }
+            }
+        },
+    }
+    raw = json.dumps(payload).encode("utf-8")
+    sig = razorpay_service.compute_webhook_signature(raw)
+    assert (
+        tc.post(
+            "/webhooks/razorpay",
+            content=raw,
+            headers={
+                "Content-Type": "application/json",
+                "X-Razorpay-Signature": sig,
+                "X-Razorpay-Event-Id": "evt_rec_ag_1",
+            },
+        ).status_code
+        == 500
+    )
+
+    rec_rel = tc.post(
+        "/recovery/execute",
+        headers=_recovery_headers(),
+        json={"action": "rollback", "reason": "bad_release webhook failures"},
+    )
+    assert rec_rel.status_code == 200
+    assert rec_rel.json()["ok"] is True
+    assert rec_rel.json()["version"] == "1.0.0"
+    assert tc.get(f"/bookings/{b['id']}").json()["status"] == "CONFIRMED"
+
+    # 2. Recover traffic_drop_to_zero + wrong_db_url + double_booking via action='auto'
+    tc.post("/chaos/double_booking")
+    tc.post(
+        "/bookings",
+        json={"show_id": show_id, "seat_ids": [seats[31]["id"]], "customer_name": "D1", "customer_email": "d1@example.com", "customer_phone": "+919000030002"},
+    )
+    tc.post(
+        "/bookings",
+        json={"show_id": show_id, "seat_ids": [seats[31]["id"]], "customer_name": "D2", "customer_email": "d2@example.com", "customer_phone": "+919000030003"},
+    )
+    tc.post("/chaos/wrong_db_url")
+    tc.post("/chaos/traffic_drop_to_zero")
+
+    # /recovery/execute remains reachable even under traffic_drop_to_zero & wrong_db_url
+    auto_rec = tc.post(
+        "/recovery/execute",
+        headers=_recovery_headers(),
+        json={"action": "auto", "actor": "sentinel-ai"},
+    )
+    assert auto_rec.status_code == 200
+    body = auto_rec.json()
+    assert body["ok"] is True
+    assert body["active_scenarios"] == []
+    assert tc.get("/movies").status_code == 200
+    assert tc.get("/health").status_code == 200
+    refresh_invariants_safe(factory)
+    assert "invariant_duplicate_seat_bookings 0.0" in tc.get("/metrics").text
+
+    # 3. Verify restart action via /recovery/execute
+    exit_calls: list[int] = []
+    monkeypatch.setattr(admin_router, "_perform_process_exit", lambda code=42: exit_calls.append(code))
+    rst = tc.post(
+        "/recovery/execute",
+        headers=_recovery_headers(),
+        json={"action": "restart", "reason": "clear memory leak"},
+    )
+    assert rst.status_code == 202 or rst.status_code == 200
+    assert rst.json()["restarting"] is True
+    assert exit_calls == [42]
+
+    # Audit trail recorded in /recent
+    events = tc.get("/recent?limit=20").json()["events"]
+    assert any(e["event_type"] == "recovery_executed" for e in events)

@@ -26,6 +26,7 @@ EXEMPT_PREFIXES = (
     "/recent",
     "/chaos",
     "/admin",
+    "/recovery",
     "/alerts-sink",
     "/docs",
     "/openapi.json",

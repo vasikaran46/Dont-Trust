@@ -27,7 +27,7 @@ from app.observability.metrics import (
     record_webhook_outcome,
     sync_app_info,
 )
-from app.routers import admin, agent, business, chaos, observability
+from app.routers import admin, agent, business, chaos, observability, recovery
 from app.services import booking_service, razorpay_service
 from app.services.invariant_service import refresh_invariants_safe
 
@@ -164,6 +164,7 @@ def create_app() -> FastAPI:
     app.include_router(business.router)
     app.include_router(chaos.router)
     app.include_router(admin.router)
+    app.include_router(recovery.router)
     app.include_router(agent.router)
     return app
 

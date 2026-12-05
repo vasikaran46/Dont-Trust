@@ -18,6 +18,7 @@ os.environ.setdefault("RAZORPAY_KEY_SECRET", "unit_test_secret")
 os.environ.setdefault("RAZORPAY_WEBHOOK_SECRET", "unit_webhook_secret")
 os.environ.setdefault("ADAPTION_API_KEY", "pt_live_unit_test_key")
 os.environ.setdefault("ADMIN_API_KEY", "unit_admin_secret")
+os.environ.setdefault("RECOVERY_TOKEN", "unit_recovery_secret")
 os.environ.setdefault("CHAOS_ENABLED", "true")
 os.environ.setdefault("RATE_LIMIT_RPM", "10000")
 

@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     # Chaos, Security & Admin
     chaos_enabled: bool = Field(default=True, alias="CHAOS_ENABLED")
     admin_api_key: str = Field(default="change_me_admin_api_key", alias="ADMIN_API_KEY")
+    recovery_token: str = Field(default="change_me_recovery_token", alias="RECOVERY_TOKEN")
     metrics_bearer_token: str = Field(default="change_me_metrics_bearer_token", alias="METRICS_BEARER_TOKEN")
     require_metrics_auth: bool = Field(default=False, alias="REQUIRE_METRICS_AUTH")
     rate_limit_rpm: int = Field(default=600, alias="RATE_LIMIT_RPM")

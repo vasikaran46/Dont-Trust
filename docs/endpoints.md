@@ -71,7 +71,23 @@ Returns a unified descending timeline (`items`) plus separate `requests` and `ev
 
 ---
 
-## 4. Sentinel Remediation Endpoints (`X-Admin-Key: <ADMIN_API_KEY>`)
+## 4. Sentinel Remediation & AI Agent Recovery Endpoints
+
+### `POST /recovery/execute` (`Authorization: Bearer <RECOVERY_TOKEN>`)
+Unified recovery execution endpoint for AI incident-response agents (exempt from rate limits and `traffic_drop_to_zero`). Accepts flexible JSON payloads:
+```json
+{
+  "action": "auto | reconcile | rollback | config_rollback | update_config | restart | fix_double_booking | release_expired_holds | clear_queue | reset_chaos | <scenario_name>",
+  "scenario": "optional target scenario name",
+  "params": {},
+  "reconcile": true,
+  "reason": "optional audit note",
+  "actor": "sentinel-agent"
+}
+```
+Records a `recovery_executed` event in `/recent` (`app_events`) and returns `{ "ok": true, "action": ..., "result": ... }`.
+
+### Admin Endpoints (`X-Admin-Key: <ADMIN_API_KEY>`)
 - `POST /admin/reconcile` — Confirms `HELD`/`PENDING` bookings that have `CAPTURED` payments and expires overdue unpaid holds.
 - `POST /admin/rollback` — Rolls back `APP_VERSION`/`GIT_SHA` to previous good release (`bad_release_active=false`), logs `deploy` rollback event, and optionally reconciles.
 - `GET /admin/config` / `POST /admin/config` — View/update non-secret runtime toggles (`razorpay_circuit_breaker_enabled`, `razorpay_timeout_seconds`, etc.) backed by `config_history`.
