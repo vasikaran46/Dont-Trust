@@ -1,4 +1,4 @@
-import { Film, Sparkles, Ticket } from "lucide-react";
+import { Sparkles, Ticket } from "lucide-react";
 import type { HealthStatus } from "../types";
 
 interface HeaderProps {
@@ -15,7 +15,7 @@ export function Header({ health, onGoHome, onOpenAgent }: HeaderProps) {
       <div className="container header-inner">
         <button className="brand" onClick={onGoHome} type="button">
           <div className="brand-mark">
-            <Film size={22} />
+            <img src="/logo.webp" alt="dont trust logo" className="brand-logo-img" />
           </div>
           <div>
             <div className="brand-title">dont trust</div>

@@ -171,6 +171,25 @@ export function App() {
           setCheckoutOpen(true);
         }}
       />
+
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="brand-mark" style={{ width: 32, height: 32, borderRadius: 9 }}>
+              <img src="/logo.webp" alt="dont trust logo" className="brand-logo-img" style={{ borderRadius: 7 }} />
+            </div>
+            <div>
+              <span style={{ fontFamily: "var(--font-display)", fontWeight: 700 }}>dont trust</span>
+              <span style={{ color: "var(--text-secondary)", fontSize: "0.82rem", marginLeft: 10 }}>
+                Chennai Cinema Booking · Razorpay Test Mode
+              </span>
+            </div>
+          </div>
+          <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
+            Sentinel Target App · {health?.version ? `v${health.version}` : "v1.0.0"}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -151,16 +151,21 @@ export function CheckoutModal({
   return (
     <div className="modal-backdrop">
       <div className="modal-panel">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div>
-            <h3 style={{ fontFamily: "var(--font-display)", margin: 0, fontSize: "1.35rem" }}>
-              {booking ? "Complete Razorpay Payment" : "Reserve Your Seats"}
-            </h3>
-            <div style={{ color: "var(--text-secondary)", fontSize: "0.86rem", marginTop: 4 }}>
-              {booking ? booking.movie_title : movieTitle} ·{" "}
-              {booking
-                ? booking.seats.map((s) => s.seat_code).join(", ")
-                : selectedSeats.map((s) => s.seat_code).join(", ")}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div className="brand-mark" style={{ width: 40, height: 40 }}>
+              <img src="/logo.webp" alt="dont trust" className="brand-logo-img" />
+            </div>
+            <div>
+              <h3 style={{ fontFamily: "var(--font-display)", margin: 0, fontSize: "1.35rem" }}>
+                {booking ? "Complete Razorpay Payment" : "Reserve Your Seats"}
+              </h3>
+              <div style={{ color: "var(--text-secondary)", fontSize: "0.86rem", marginTop: 4 }}>
+                {booking ? booking.movie_title : movieTitle} ·{" "}
+                {booking
+                  ? booking.seats.map((s) => s.seat_code).join(", ")
+                  : selectedSeats.map((s) => s.seat_code).join(", ")}
+              </div>
             </div>
           </div>
 

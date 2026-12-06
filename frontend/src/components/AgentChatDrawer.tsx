@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CreditCard, Send, Sparkles, Wrench, X } from "lucide-react";
+import { CreditCard, Send, Wrench, X } from "lucide-react";
 import { api } from "../api/client";
 import type { AgentToolCall, Booking } from "../types";
 
@@ -79,8 +79,8 @@ export function AgentChatDrawer({ open, onClose, onPayBooking }: AgentChatDrawer
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div className="brand-mark" style={{ width: 34, height: 34 }}>
-              <Sparkles size={16} />
+            <div className="brand-mark" style={{ width: 38, height: 38 }}>
+              <img src="/logo.webp" alt="dont trust AI" className="brand-logo-img" />
             </div>
             <div>
               <div style={{ fontFamily: "var(--font-display)", fontWeight: 700 }}>

@@ -82,18 +82,34 @@ export function MovieGrid({ movies, loading, onSelectShow, onOpenAgent }: MovieG
           </div>
         </div>
 
-        <div className="hero-metrics-strip">
-          <div className="hero-stat">
-            <div className="hero-stat-value">{movies.length || 5}</div>
-            <div className="hero-stat-label">Now Showing</div>
+        <div className="hero-right-col">
+          <div className="hero-brand-card">
+            <div className="hero-logo-medallion">
+              <img src="/logo.webp" alt="dont trust emblem" />
+            </div>
+            <div>
+              <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.15rem" }}>
+                dont trust Cinemas
+              </div>
+              <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: 2 }}>
+                Verified 5-minute seat holds · Test-mode Razorpay · AI Concierge
+              </div>
+            </div>
           </div>
-          <div className="hero-stat">
-            <div className="hero-stat-value">{totalShows || 15}</div>
-            <div className="hero-stat-label">Daily Shows</div>
-          </div>
-          <div className="hero-stat">
-            <div className="hero-stat-value">{totalOpenSeats}</div>
-            <div className="hero-stat-label">Open Seats</div>
+
+          <div className="hero-metrics-strip">
+            <div className="hero-stat">
+              <div className="hero-stat-value">{movies.length || 5}</div>
+              <div className="hero-stat-label">Now Showing</div>
+            </div>
+            <div className="hero-stat">
+              <div className="hero-stat-value">{totalShows || 15}</div>
+              <div className="hero-stat-label">Daily Shows</div>
+            </div>
+            <div className="hero-stat">
+              <div className="hero-stat-value">{totalOpenSeats}</div>
+              <div className="hero-stat-label">Open Seats</div>
+            </div>
           </div>
         </div>
       </section>

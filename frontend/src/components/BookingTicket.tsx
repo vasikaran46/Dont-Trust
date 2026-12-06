@@ -46,10 +46,15 @@ export function BookingTicket({ booking, onRefresh, onBookAnother }: BookingTick
             </div>
           </div>
 
-          <div style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>
-            <div style={{ fontSize: "0.72rem", color: "var(--text-secondary)" }}>BOOKING CODE</div>
-            <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#fde68a" }}>
-              {booking.booking_code}
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ textAlign: "right", fontFamily: "var(--font-mono)" }}>
+              <div style={{ fontSize: "0.72rem", color: "var(--text-secondary)" }}>BOOKING CODE</div>
+              <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#fde68a" }}>
+                {booking.booking_code}
+              </div>
+            </div>
+            <div className="ticket-seal">
+              <img src="/logo.webp" alt="dont trust seal" />
             </div>
           </div>
         </div>
